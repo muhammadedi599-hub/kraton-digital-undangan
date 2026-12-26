@@ -81,7 +81,7 @@
 }
 
 .batik-tint-light {
-  background-image: url("/images/batik-sidomukti.jpg");
+  background-image: url("/images/batik-sidomukti.webp");
   background-size: 300px 300px;
   background-repeat: repeat;
 }
@@ -130,11 +130,13 @@
 
 .sway-left {
   transform-origin: bottom left;
+  will-change: transform;
   animation: organic-sway-left 6.5s ease-in-out infinite;
 }
 
 .sway-right {
   transform-origin: bottom left;
+  will-change: transform;
   animation: organic-sway-left 7.2s ease-in-out infinite;
 }
 
@@ -177,11 +179,13 @@
 
 .canopy-breeze-left {
   transform-origin: top left;
+  will-change: transform;
   animation: canopy-sway 7.5s ease-in-out infinite;
 }
 
 .canopy-breeze-right {
   transform-origin: top left;
+  will-change: transform;
   animation: canopy-sway 8.4s ease-in-out infinite;
 }
 
@@ -196,6 +200,7 @@
 }
 
 .scenery-breathe {
+  will-change: transform;
   animation: scenery-breathe 16s ease-in-out infinite;
 }
 

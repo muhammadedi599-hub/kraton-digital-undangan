@@ -72,14 +72,6 @@ export function JavaneseArchFrame({
               height="460"
             />
           </clipPath>
-
-          <filter id="kratonGlintGlow" x="-20%" y="-20%" width="140%" height="140%">
-            <feGaussianBlur stdDeviation="2.2" result="blur" />
-            <feMerge>
-              <feMergeNode in="blur" />
-              <feMergeNode in="SourceGraphic" />
-            </feMerge>
-          </filter>
         </defs>
 
         {/* Translucent warm Kelir silk-veil fill so Mount Merapi shows softly behind */}
@@ -138,30 +130,52 @@ export function JavaneseArchFrame({
           strokeLinejoin="round"
         />
 
-        {/* Traveling bright gold glint gliding down the left & right outer list */}
+        {/* Traveling bright gold glint (lightweight GPU-friendly double stroke, no SVG blur filter) */}
         <path
           className={`arch-glint-travel ${glintPaused ? "motion-paused opacity-0" : ""}`}
           pathLength={1}
-          strokeDasharray="0.10 1.4"
+          strokeDasharray="0.11 1.4"
           strokeDashoffset="0.14"
           d="M 170 22 C 138 22 122 38 118 52 L 94 52 C 74 52 62 66 60 86 L 44 96 C 24 108 14 134 14 166 L 14 396 C 14 426 36 446 66 446 L 170 446"
-          stroke="#FFFDF2"
-          strokeWidth="3.8"
+          stroke="#F6DE98"
+          strokeOpacity="0.55"
+          strokeWidth="6.5"
           strokeLinecap="round"
           strokeLinejoin="round"
-          filter="url(#kratonGlintGlow)"
         />
         <path
           className={`arch-glint-travel ${glintPaused ? "motion-paused opacity-0" : ""}`}
           pathLength={1}
-          strokeDasharray="0.10 1.4"
+          strokeDasharray="0.11 1.4"
+          strokeDashoffset="0.14"
+          d="M 170 22 C 202 22 218 38 222 52 L 246 52 C 266 52 278 66 280 86 L 296 96 C 316 108 326 134 326 166 L 326 396 C 326 426 304 446 274 446 L 170 446"
+          stroke="#F6DE98"
+          strokeOpacity="0.55"
+          strokeWidth="6.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          className={`arch-glint-travel ${glintPaused ? "motion-paused opacity-0" : ""}`}
+          pathLength={1}
+          strokeDasharray="0.09 1.42"
+          strokeDashoffset="0.14"
+          d="M 170 22 C 138 22 122 38 118 52 L 94 52 C 74 52 62 66 60 86 L 44 96 C 24 108 14 134 14 166 L 14 396 C 14 426 36 446 66 446 L 170 446"
+          stroke="#FFFDF2"
+          strokeWidth="3.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          className={`arch-glint-travel ${glintPaused ? "motion-paused opacity-0" : ""}`}
+          pathLength={1}
+          strokeDasharray="0.09 1.42"
           strokeDashoffset="0.14"
           d="M 170 22 C 202 22 218 38 222 52 L 246 52 C 266 52 278 66 280 86 L 296 96 C 316 108 326 134 326 166 L 326 396 C 326 426 304 446 274 446 L 170 446"
           stroke="#FFFDF2"
-          strokeWidth="3.8"
+          strokeWidth="3.2"
           strokeLinecap="round"
           strokeLinejoin="round"
-          filter="url(#kratonGlintGlow)"
         />
 
         {/* Javanese Gunungan bud & lung-lungan crest at the top crown + shoulder accents */}

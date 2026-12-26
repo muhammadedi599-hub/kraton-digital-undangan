@@ -631,7 +631,7 @@ export function InvitationExperience({
 
           <div className="relative z-10 flex max-w-md flex-col items-center">
             <img
-              src="/images/gunungan-cutout.png"
+              src="/images/gunungan-cutout.webp"
               alt=""
               aria-hidden="true"
               width={900}
@@ -732,7 +732,7 @@ export function InvitationExperience({
               >
                 {/* Layer 1 (z-0): Misty Kraton & Mount Merapi Watercolor Backdrop (zoom-out) */}
                 <img
-                  src="/images/kraton-scenery.jpg"
+                  src="/images/kraton-scenery.webp"
                   alt="Pemandangan cat air Gunung Merapi dan Pendopo Kraton Jawa"
                   width={756}
                   height={1344}
@@ -741,7 +741,7 @@ export function InvitationExperience({
 
                 {/* Layer 2 (z-10): Transparent Carved Gebyok Archway (faster 2.5D zoom-out) */}
                 <img
-                  src="/images/gapura-gebyok.png"
+                  src="/images/gapura-gebyok.webp"
                   alt=""
                   aria-hidden="true"
                   width={756}
@@ -755,7 +755,7 @@ export function InvitationExperience({
                   className="scene-canopy-left pointer-events-none absolute -top-2 -left-2 z-[15] w-[210px]"
                 >
                   <img
-                    src="/images/canopy-beringin.png"
+                    src="/images/canopy-beringin.webp"
                     alt=""
                     width={1024}
                     height={1024}
@@ -770,7 +770,7 @@ export function InvitationExperience({
                 >
                   <div className="-scale-x-100">
                     <img
-                      src="/images/canopy-beringin.png"
+                      src="/images/canopy-beringin.webp"
                       alt=""
                       width={1024}
                       height={1024}
@@ -811,7 +811,7 @@ export function InvitationExperience({
                 >
                   <div className="scene-wayang-left w-[155px] overflow-hidden">
                     <img
-                      src="/images/wayang-couple.png"
+                      src="/images/wayang-couple.webp"
                       alt=""
                       width={1280}
                       height={720}
@@ -820,7 +820,7 @@ export function InvitationExperience({
                   </div>
                   <div className="scene-wayang-right flex w-[155px] justify-end overflow-hidden">
                     <img
-                      src="/images/wayang-couple.png"
+                      src="/images/wayang-couple.webp"
                       alt=""
                       width={1280}
                       height={720}
@@ -835,7 +835,7 @@ export function InvitationExperience({
                   className="scene-peacock-left pointer-events-none absolute -bottom-5 -left-6 z-30 w-[225px]"
                 >
                   <img
-                    src="/images/peacock-melati.png"
+                    src="/images/peacock-melati.webp"
                     alt=""
                     width={1024}
                     height={1024}
@@ -850,7 +850,7 @@ export function InvitationExperience({
                 >
                   <div className="-scale-x-100">
                     <img
-                      src="/images/peacock-melati.png"
+                      src="/images/peacock-melati.webp"
                       alt=""
                       width={1024}
                       height={1024}
@@ -884,7 +884,7 @@ export function InvitationExperience({
                   {/* Two golden rim-light lines locked to the left & right Gunungan cut edges */}
                   <div className="scene-edge-glow-left absolute inset-0 flex items-center justify-center opacity-0">
                     <div
-                      className="h-[92dvh] w-7 -translate-x-1 mix-blend-screen blur-[2px]"
+                      className="h-[92dvh] w-7 -translate-x-1 mix-blend-screen"
                       style={{
                         background:
                           "linear-gradient(90deg, rgba(235,196,108,0) 0%, rgba(235,196,108,0.85) 55%, rgba(255,252,238,1) 80%, rgba(255,252,238,0) 100%)",
@@ -893,7 +893,7 @@ export function InvitationExperience({
                   </div>
                   <div className="scene-edge-glow-right absolute inset-0 flex items-center justify-center opacity-0">
                     <div
-                      className="h-[92dvh] w-7 translate-x-1 mix-blend-screen blur-[2px]"
+                      className="h-[92dvh] w-7 translate-x-1 mix-blend-screen"
                       style={{
                         background:
                           "linear-gradient(90deg, rgba(255,252,238,0) 0%, rgba(255,252,238,1) 20%, rgba(235,196,108,0.85) 45%, rgba(235,196,108,0) 100%)",
@@ -909,7 +909,7 @@ export function InvitationExperience({
                   style={{ clipPath: "inset(0 50% 0 0)" }}
                 >
                   <img
-                    src="/images/gunungan-cutout.png"
+                    src="/images/gunungan-cutout.webp"
                     alt=""
                     width={900}
                     height={1200}
@@ -922,7 +922,7 @@ export function InvitationExperience({
                   style={{ clipPath: "inset(0 0 0 50%)" }}
                 >
                   <img
-                    src="/images/gunungan-cutout.png"
+                    src="/images/gunungan-cutout.webp"
                     alt=""
                     width={900}
                     height={1200}
@@ -1085,7 +1085,7 @@ export function InvitationExperience({
                   {/* Symmetrical Wayang Kamajaya-Kamaratih uniting at bottom */}
                   <div className="wayang-stage relative mx-auto mt-10 aspect-[16/9] w-full overflow-hidden">
                     <img
-                      src="/images/wayang-couple.png"
+                      src="/images/wayang-couple.webp"
                       alt="Ilustrasi Wayang Kamajaya dan Kamaratih"
                       width={1280}
                       height={720}
@@ -1094,7 +1094,7 @@ export function InvitationExperience({
                       style={{ clipPath: "inset(0 50% 0 0)" }}
                     />
                     <img
-                      src="/images/wayang-couple.png"
+                      src="/images/wayang-couple.webp"
                       alt=""
                       aria-hidden="true"
                       width={1280}
@@ -1162,7 +1162,7 @@ export function InvitationExperience({
                             </h3>
 
                             <img
-                              src="/images/gebyok-ornament.png"
+                              src="/images/gebyok-ornament.webp"
                               alt=""
                               aria-hidden="true"
                               width={1200}
@@ -1329,7 +1329,7 @@ export function InvitationExperience({
                 className="relative overflow-hidden bg-[#F6EFE2] px-6 pt-14 pb-24 text-center"
               >
                 <img
-                  src="/images/kraton-scenery.jpg"
+                  src="/images/kraton-scenery.webp"
                   alt=""
                   aria-hidden="true"
                   width={756}
@@ -1340,7 +1340,7 @@ export function InvitationExperience({
 
                 {/* Bottom Peacock & Melati transparent framing */}
                 <img
-                  src="/images/peacock-melati.png"
+                  src="/images/peacock-melati.webp"
                   alt=""
                   aria-hidden="true"
                   width={1024}
@@ -1349,7 +1349,7 @@ export function InvitationExperience({
                   className="pointer-events-none absolute -bottom-5 -left-6 z-10 w-[195px] object-contain select-none"
                 />
                 <img
-                  src="/images/peacock-melati.png"
+                  src="/images/peacock-melati.webp"
                   alt=""
                   aria-hidden="true"
                   width={1024}
@@ -1361,7 +1361,7 @@ export function InvitationExperience({
                 <div className="relative z-20 flex flex-col items-center">
                   <div className="tancep-kayon-gunungan">
                     <img
-                      src="/images/gunungan-cutout.png"
+                      src="/images/gunungan-cutout.webp"
                       alt="Gunungan Tancep Kayon penutup undangan adat Jawa"
                       width={900}
                       height={1200}

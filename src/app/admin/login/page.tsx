@@ -39,7 +39,7 @@ export default function AdminLoginPage() {
       <div className="w-full max-w-sm rounded-2xl border border-[#6C4D2C] bg-[#352115] p-7 shadow-2xl">
         <div className="text-center">
           <img
-            src="/images/gunungan-cutout.png"
+            src="/images/gunungan-cutout.webp"
             alt=""
             aria-hidden="true"
             width={900}

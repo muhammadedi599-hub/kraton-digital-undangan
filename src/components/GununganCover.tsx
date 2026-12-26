@@ -142,7 +142,7 @@ export function GununganCover({
       <div className="relative flex h-full w-full max-w-[430px] flex-col items-center justify-center overflow-hidden bg-[#F6EFE2] text-[#1F130B] shadow-2xl">
         {/* Visible Mount Merapi & Pendopo watercolor backdrop with subtle slow breathe */}
         <img
-          src="/images/kraton-scenery.jpg"
+          src="/images/kraton-scenery.webp"
           alt=""
           aria-hidden="true"
           width={756}
@@ -183,7 +183,7 @@ export function GununganCover({
           className="cover-canopy-left pointer-events-none absolute -top-2 -left-2 z-10 w-[165px]"
         >
           <img
-            src="/images/canopy-beringin.png"
+            src="/images/canopy-beringin.webp"
             alt=""
             width={1024}
             height={1024}
@@ -196,7 +196,7 @@ export function GununganCover({
         >
           <div className="-scale-x-100">
             <img
-              src="/images/canopy-beringin.png"
+              src="/images/canopy-beringin.webp"
               alt=""
               width={1024}
               height={1024}
@@ -211,7 +211,7 @@ export function GununganCover({
           className="cover-peacock-left pointer-events-none absolute -bottom-4 -left-6 z-10 w-[205px]"
         >
           <img
-            src="/images/peacock-melati.png"
+            src="/images/peacock-melati.webp"
             alt=""
             width={1024}
             height={1024}
@@ -224,7 +224,7 @@ export function GununganCover({
         >
           <div className="-scale-x-100">
             <img
-              src="/images/peacock-melati.png"
+              src="/images/peacock-melati.webp"
               alt=""
               width={1024}
               height={1024}
@@ -236,7 +236,7 @@ export function GununganCover({
         {/* Main Cover Content */}
         <div className="relative z-20 flex w-full flex-col items-center px-7 pb-6 text-center">
           <img
-            src="/images/gebyok-ornament.png"
+            src="/images/gebyok-ornament.webp"
             alt=""
             aria-hidden="true"
             width={1256}
@@ -252,7 +252,7 @@ export function GununganCover({
           <div className="cover-portrait mt-3.5 rounded-[28px] border-2 border-[#FAF4E8] bg-[#FAF4E8]/92 p-1.5 shadow-[0_14px_34px_rgba(36,22,14,0.18)] ring-1 ring-[#C9B596]">
             <div className="relative h-[220px] w-[174px] overflow-hidden rounded-[22px] bg-[#F6EFE2]">
               <img
-                src={config.cover.coverPhotoUrl || "/images/couple-demo.jpg"}
+                src={config.cover.coverPhotoUrl || "/images/couple-demo.webp"}
                 alt={`Foto pasangan ${firstPartner} dan ${secondPartner}`}
                 width={768}
                 height={1024}

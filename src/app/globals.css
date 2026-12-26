@@ -1,0 +1,250 @@
+@import "tailwindcss";
+
+:root {
+  /* Sogan Kraton Core Palette (verified WCAG AA) */
+  --bg-kelir: #f6efe2;
+  --bg-kelir-soft: #efe5d3;
+  --bg-sogan: #24160e;
+  --bg-sogan-deep: #1a0f09;
+  --bg-sogan-surface: #352115;
+
+  --text-ebony: #1f130b;
+  --text-muted: #523b2b;
+  --text-ivory: #faf4e8;
+  --text-sand: #e8d9be;
+
+  /* Single deliberate accent: Emas Pradha */
+  --accent-gold-dark: #785312;
+  --accent-gold-light: #d6b05c;
+
+  --border-kelir: #c9b596;
+  --border-sogan: #6c4d2c;
+}
+
+@theme inline {
+  --font-display: var(--font-cormorant), Georgia, serif;
+  --font-script: var(--font-script), Georgia, cursive;
+  --font-sans: var(--font-jakarta), system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--bg-sogan-deep);
+    color: var(--text-ebony);
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--bg-sogan-deep);
+    color: var(--text-ebony);
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a[href],
+  button:not(:disabled),
+  summary,
+  select:not(:disabled),
+  label[for],
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"]:not([aria-disabled="true"]),
+  [role="switch"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  select:disabled,
+  input:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-gold-dark);
+    outline-offset: 3px;
+  }
+
+  .sogan-dark :focus-visible {
+    outline-color: var(--accent-gold-light);
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-script {
+  font-family: var(--font-script);
+}
+
+.batik-tint-light {
+  background-image: url("/images/batik-sidomukti.jpg");
+  background-size: 300px 300px;
+  background-repeat: repeat;
+}
+
+.blencong-glow {
+  background: radial-gradient(
+    circle at 50% 48%,
+    rgba(214, 176, 92, 0.34) 0%,
+    rgba(197, 155, 66, 0.14) 38%,
+    rgba(36, 22, 14, 0) 70%
+  );
+}
+
+@keyframes spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.disc-spinning {
+  animation: spin-slow 7s linear infinite;
+}
+
+@keyframes organic-sway-left {
+  0%,
+  100% {
+    transform: rotate(0deg) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: rotate(2.4deg) translate3d(3px, -3px, 0);
+  }
+}
+
+@keyframes organic-sway-right {
+  0%,
+  100% {
+    transform: scaleX(-1) rotate(0deg) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scaleX(-1) rotate(2.4deg) translate3d(3px, -3px, 0);
+  }
+}
+
+.sway-left {
+  transform-origin: bottom left;
+  animation: organic-sway-left 6.5s ease-in-out infinite;
+}
+
+.sway-right {
+  transform-origin: bottom left;
+  animation: organic-sway-left 7.2s ease-in-out infinite;
+}
+
+@keyframes gold-list-travel {
+  0% {
+    stroke-dashoffset: 0.14;
+    opacity: 0;
+  }
+  5% {
+    opacity: 0.96;
+  }
+  42% {
+    stroke-dashoffset: -1.12;
+    opacity: 0.96;
+  }
+  48% {
+    stroke-dashoffset: -1.16;
+    opacity: 0;
+  }
+  100% {
+    stroke-dashoffset: -1.16;
+    opacity: 0;
+  }
+}
+
+.arch-glint-travel {
+  animation: gold-list-travel 9s ease-in-out infinite;
+  animation-delay: 2.9s;
+}
+
+@keyframes canopy-sway {
+  0%,
+  100% {
+    transform: rotate(0deg) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: rotate(2deg) translate3d(2px, 3px, 0);
+  }
+}
+
+.canopy-breeze-left {
+  transform-origin: top left;
+  animation: canopy-sway 7.5s ease-in-out infinite;
+}
+
+.canopy-breeze-right {
+  transform-origin: top left;
+  animation: canopy-sway 8.4s ease-in-out infinite;
+}
+
+@keyframes scenery-breathe {
+  0%,
+  100% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.06) translate3d(0, -6px, 0);
+  }
+}
+
+.scenery-breathe {
+  animation: scenery-breathe 16s ease-in-out infinite;
+}
+
+.motion-paused {
+  animation-play-state: paused !important;
+}
+
+@keyframes melati-drift {
+  0% {
+    transform: translate3d(0, -10%, 0) rotate(0deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.5;
+  }
+  85% {
+    opacity: 0.35;
+  }
+  100% {
+    transform: translate3d(18px, 105vh, 0) rotate(220deg);
+    opacity: 0;
+  }
+}
+
+.melati-petal {
+  animation: melati-drift linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .disc-spinning,
+  .sway-left,
+  .sway-right,
+  .canopy-breeze-left,
+  .canopy-breeze-right,
+  .scenery-breathe,
+  .arch-glint-travel,
+  .melati-petal {
+    animation: none;
+  }
+
+  .arch-glint-travel {
+    opacity: 0;
+  }
+
+  .melati-petal {
+    display: none;
+  }
+}

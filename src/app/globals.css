@@ -204,7 +204,8 @@
   animation: scenery-breathe 16s ease-in-out infinite;
 }
 
-.motion-paused {
+.motion-paused,
+.cover-exiting * {
   animation-play-state: paused !important;
 }
 

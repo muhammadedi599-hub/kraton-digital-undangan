@@ -36,6 +36,7 @@ export function InvitationExperience({
   guestName,
 }: InvitationExperienceProps) {
   const [isOpened, setIsOpened] = useState(false);
+  const [coverExited, setCoverExited] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [ambientPaused, setAmbientPaused] = useState(false);
 
@@ -86,7 +87,8 @@ export function InvitationExperience({
 
     mm.add("(prefers-reduced-motion: no-preference)", () => {
       const openCtx = gsap.context(() => {
-        const openTl = gsap.timeline({ delay: 0.12 });
+        // Start Gunungan curtain split at 0.45s as Cover glides past the lower half
+        const openTl = gsap.timeline({ delay: 0.45 });
 
         // 1. Gunungan curtains + synced left/right golden rim-light lines (pure GPU tweens)
         openTl
@@ -565,7 +567,7 @@ export function InvitationExperience({
 
           ScrollTrigger.refresh();
         }, canvasRef);
-      }, 1350);
+      }, 1750);
 
       return () => {
         if (deferTimer !== null) window.clearTimeout(deferTimer);
@@ -632,9 +634,10 @@ export function InvitationExperience({
         config={config}
         guestName={guestName}
         onOpened={handleCoverOpened}
+        onCoverExited={() => setCoverExited(true)}
       />
 
-      {isOpened && <WayangScrollProgress />}
+      {coverExited && <WayangScrollProgress />}
 
       <div className="mx-auto flex min-h-screen w-full justify-center lg:justify-between">
         {/* Desktop Left Sticky Showcase Panel */}
@@ -723,8 +726,8 @@ export function InvitationExperience({
           ref={canvasRef}
           className="relative w-full max-w-[430px] overflow-x-clip bg-[#F6EFE2] shadow-[0_0_60px_rgba(0,0,0,0.45)]"
         >
-          {/* Ambient melati petals with pause control (R-39) */}
-          {isOpened && config.theme.enableMelatiParticles && !ambientPaused && (
+          {/* Ambient melati petals mounted only after Cover exits (keeps Cover slide 60fps) */}
+          {coverExited && config.theme.enableMelatiParticles && !ambientPaused && (
             <div
               aria-hidden="true"
               className="pointer-events-none fixed inset-y-0 right-0 z-20 w-full max-w-[430px] overflow-hidden sm:left-1/2 sm:-translate-x-1/2 lg:left-auto lg:translate-x-0"

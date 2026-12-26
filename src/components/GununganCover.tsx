@@ -8,6 +8,7 @@ interface GununganCoverProps {
   config: InvitationConfig;
   guestName: string;
   onOpened: () => void;
+  onCoverExited?: () => void;
 }
 
 const COVER_PETALS = [
@@ -20,11 +21,12 @@ export function GununganCover({
   config,
   guestName,
   onOpened,
+  onCoverExited,
 }: GununganCoverProps) {
-  const [opening, setOpening] = useState(false);
   const [dismissed, setDismissed] = useState(false);
 
   const rootRef = useRef<HTMLDivElement>(null);
+  const openingRef = useRef(false);
 
   useEffect(() => {
     if (dismissed) return;
@@ -96,8 +98,8 @@ export function GununganCover({
   }, [dismissed]);
 
   function handleOpen() {
-    if (opening || dismissed) return;
-    setOpening(true);
+    if (openingRef.current || dismissed) return;
+    openingRef.current = true;
     onOpened();
 
     const prefersReduced =
@@ -106,17 +108,23 @@ export function GununganCover({
 
     if (prefersReduced || !rootRef.current) {
       setDismissed(true);
+      onCoverExited?.();
       return;
     }
 
-    // Smooth upward glide + gradual fade on GPU compositor
+    // Freeze all nested CSS animations before sliding up so Android GPU
+    // composites the cover as one flat texture at 60fps (no opacity overdraw).
+    rootRef.current.classList.add("cover-exiting");
+
     gsap.to(rootRef.current, {
-      yPercent: -100,
-      opacity: 0,
-      duration: 0.95,
-      ease: "power2.inOut",
+      yPercent: -102,
+      duration: 0.85,
+      ease: "power3.inOut",
       force3D: true,
-      onComplete: () => setDismissed(true),
+      onComplete: () => {
+        setDismissed(true);
+        onCoverExited?.();
+      },
     });
   }
 
@@ -137,7 +145,7 @@ export function GununganCover({
       role="dialog"
       aria-modal="true"
       aria-label="Sampul Undangan Pernikahan Adat Jawa"
-      className="fixed inset-0 z-50 flex h-[100dvh] w-full items-center justify-center overflow-hidden bg-[#1A0F09]/95 lg:justify-end"
+      className="fixed inset-0 z-50 flex h-[100dvh] w-full items-center justify-center overflow-hidden bg-[#1A0F09] will-change-transform lg:justify-end"
     >
       {/* Portrait 430px Cover Stage aligned over the right storybook column on desktop */}
       <div className="relative flex h-full w-full max-w-[430px] flex-col items-center justify-center overflow-hidden bg-[#F6EFE2] text-[#1F130B] shadow-2xl">
@@ -277,10 +285,9 @@ export function GununganCover({
           <button
             type="button"
             onClick={handleOpen}
-            disabled={opening}
-            className="cover-stagger mt-5 inline-flex min-h-[46px] min-w-[216px] items-center justify-center rounded-full bg-[#785312] px-8 py-2.5 text-xs font-semibold tracking-[0.16em] uppercase text-[#FAF4E8] shadow-md transition-colors hover:bg-[#5E400D] active:bg-[#493109] disabled:opacity-60"
+            className="cover-stagger mt-5 inline-flex min-h-[46px] min-w-[216px] items-center justify-center rounded-full bg-[#785312] px-8 py-2.5 text-xs font-semibold tracking-[0.16em] uppercase text-[#FAF4E8] shadow-md transition-colors hover:bg-[#5E400D] active:bg-[#493109]"
           >
-            {opening ? "Membuka Undangan..." : config.cover.buttonLabel}
+            {config.cover.buttonLabel}
           </button>
 
           {config.isDemo && (

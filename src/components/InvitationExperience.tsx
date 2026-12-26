@@ -15,6 +15,9 @@ import { GiftSection } from "@/components/GiftSection";
 import { RsvpWishesSection } from "@/components/RsvpWishesSection";
 
 gsap.registerPlugin(ScrollTrigger);
+if (typeof window !== "undefined") {
+  ScrollTrigger.config({ ignoreMobileResize: true });
+}
 
 interface InvitationExperienceProps {
   config: InvitationConfig;
@@ -743,11 +746,11 @@ export function InvitationExperience({
           )}
 
           <main id="konten-utama" className="relative">
-            {/* Babak 1: 6-Layer 2.5D Theatrical Stage (Merapi + Gapura + Gunungan Curtains + Wayang + Peacock-Melati + Arch Cartouche) */}
+            {/* Babak 1: 6-Layer 2.5D Theatrical Stage (stable 100svh prevents mobile address-bar jump) */}
             {config.sections.hero && (
               <header
                 id="pembuka"
-                className="relative flex min-h-[100dvh] flex-col items-center justify-center overflow-hidden bg-[#F6EFE2] px-5 pt-10 pb-20 text-center"
+                className="relative flex h-[100svh] min-h-[640px] max-h-[860px] flex-col items-center justify-center overflow-hidden bg-[#F6EFE2] px-5 pt-10 pb-20 text-center"
               >
                 {/* Layer 1 (z-0): Oversized Misty Kraton & Mount Merapi Backdrop (prevents bottom cut-off) */}
                 <img
@@ -886,7 +889,7 @@ export function InvitationExperience({
                   className="pointer-events-none absolute inset-0 z-[32] flex items-center justify-center overflow-hidden"
                 >
                   <div
-                    className="scene-light-halo absolute h-[88dvh] w-[420px] rounded-full opacity-0 will-change-transform"
+                    className="scene-light-halo absolute h-[88%] w-[420px] rounded-full opacity-0 will-change-transform"
                     style={{
                       background:
                         "radial-gradient(ellipse at 50% 50%, rgba(255, 250, 228, 0.88) 0%, rgba(235, 196, 108, 0.45) 38%, rgba(214, 176, 92, 0.1) 64%, rgba(214, 176, 92, 0) 78%)",
@@ -903,7 +906,7 @@ export function InvitationExperience({
                   {/* Two golden rim-light lines locked to the left & right Gunungan cut edges */}
                   <div className="scene-edge-glow-left absolute inset-0 flex items-center justify-center opacity-0 will-change-transform">
                     <div
-                      className="h-[92dvh] w-7 -translate-x-1"
+                      className="h-[92%] w-7 -translate-x-1"
                       style={{
                         background:
                           "linear-gradient(90deg, rgba(235,196,108,0) 0%, rgba(235,196,108,0.8) 55%, rgba(255,252,238,0.95) 80%, rgba(255,252,238,0) 100%)",
@@ -912,7 +915,7 @@ export function InvitationExperience({
                   </div>
                   <div className="scene-edge-glow-right absolute inset-0 flex items-center justify-center opacity-0 will-change-transform">
                     <div
-                      className="h-[92dvh] w-7 translate-x-1"
+                      className="h-[92%] w-7 translate-x-1"
                       style={{
                         background:
                           "linear-gradient(90deg, rgba(255,252,238,0) 0%, rgba(255,252,238,0.95) 20%, rgba(235,196,108,0.8) 45%, rgba(235,196,108,0) 100%)",
@@ -932,7 +935,7 @@ export function InvitationExperience({
                     alt=""
                     width={680}
                     height={907}
-                    className="h-[92dvh] w-auto max-w-none object-contain select-none"
+                    className="h-[92%] w-auto max-w-none object-contain select-none"
                   />
                 </div>
                 <div
@@ -945,7 +948,7 @@ export function InvitationExperience({
                     alt=""
                     width={680}
                     height={907}
-                    className="h-[92dvh] w-auto max-w-none object-contain select-none"
+                    className="h-[92%] w-auto max-w-none object-contain select-none"
                   />
                 </div>
               </header>

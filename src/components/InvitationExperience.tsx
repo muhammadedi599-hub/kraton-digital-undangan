@@ -47,511 +47,530 @@ export function InvitationExperience({
     };
   }, [config.audio.src]);
 
-  // 6-layer 2.5D Theatrical Opening + Scattered-to-Formed scroll choreography.
-  // Wrapped in gsap.matchMedia so prefers-reduced-motion users see calm static layout.
+  // Pre-position Hero 2.5D layers before Cover opens to prevent any initial flash
+  useEffect(() => {
+    if (!canvasRef.current) return;
+    const mm = gsap.matchMedia();
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      const ctx = gsap.context(() => {
+        gsap.set(".scene-bg-scenery", { scale: 1.48, force3D: true });
+        gsap.set(".scene-gapura", { scale: 1.45, opacity: 0.65, force3D: true });
+        gsap.set(".scene-canopy-left", { x: -42, y: -32, opacity: 0, force3D: true });
+        gsap.set(".scene-canopy-right", { x: 42, y: -32, opacity: 0, force3D: true });
+        gsap.set(".scene-wayang-left", { x: -55, y: 34, opacity: 0, force3D: true });
+        gsap.set(".scene-wayang-right", { x: 55, y: 34, opacity: 0, force3D: true });
+        gsap.set(".scene-peacock-left", { x: -52, y: 68, scale: 0.88, opacity: 0, force3D: true });
+        gsap.set(".scene-peacock-right", { x: 52, y: 68, scale: 0.88, opacity: 0, force3D: true });
+        gsap.set(".scene-arch-card", { opacity: 0 });
+        gsap.set(".arch-crest", { scale: 0.35, opacity: 0 });
+        gsap.set([".arch-stroke-outer", ".arch-stroke-inner"], { strokeDashoffset: 1 });
+        gsap.set(".arch-fill-clip-rect", { attr: { height: 0 } });
+        gsap.set(".arch-card-fill", { opacity: 0 });
+        gsap.set(".arch-content-item", { y: 16, opacity: 0 });
+      }, canvasRef);
+      return () => ctx.revert();
+    });
+    return () => mm.revert();
+  }, []);
+
+  // Pure GPU-composited 2.5D Opening Timeline (zero onUpdate DOM queries)
+  // Below-the-fold ScrollTriggers are deferred until curtain split completes so mobile stays 60fps.
   useEffect(() => {
     if (!isOpened || !canvasRef.current) return;
 
     const mm = gsap.matchMedia();
+    let deferTimer: number | null = null;
 
     mm.add("(prefers-reduced-motion: no-preference)", () => {
-      const ctx = gsap.context(() => {
-        // Choreographed 2.5D Opening Timeline (~3.6s):
-        // 1. Two Gunungan curtains sweep open left & right while a golden light beam
-        //    scales its width and intensity directly from the opening progress (0 -> 1)
-        // 2. Kraton-Merapi backdrop & Gebyok Gapura dolly-zoom OUT from close-up
-        // 3. Peacock-Melati & Wayang glide in from left-right bottom corners
-        // 4. Center JavaneseArchFrame cartouche blooms smoothly into focus
-        const openTl = gsap.timeline({ delay: 0.25 });
-        const splitState = { open: 0 };
+      const openCtx = gsap.context(() => {
+        const openTl = gsap.timeline({ delay: 0.12 });
 
+        // 1. Gunungan curtains + synced left/right golden rim-light lines (pure GPU tweens)
         openTl
           .to(
-            splitState,
+            [".scene-curtain-left", ".scene-edge-glow-left"],
             {
-              open: 1,
-              duration: 1.7,
+              xPercent: -112,
+              rotation: -6,
+              duration: 1.55,
               ease: "power2.inOut",
-              onUpdate: () => {
-                const p = splitState.open;
-                const curtainOpacity = p < 0.72 ? 1 : Math.max(0, 1 - (p - 0.72) / 0.28);
-
-                gsap.set(".scene-curtain-left", {
-                  xPercent: -115 * p,
-                  rotation: -7 * p,
-                  opacity: curtainOpacity,
-                });
-                gsap.set(".scene-curtain-right", {
-                  xPercent: 115 * p,
-                  rotation: 7 * p,
-                  opacity: curtainOpacity,
-                });
-
-                // Light intensity grows with opening width (peaks around 50% open),
-                // then dissolves smoothly once curtains clear the stage.
-                const intensity =
-                  p <= 0.52
-                    ? 0.18 + (p / 0.52) * 0.82
-                    : Math.max(0, 1 - (p - 0.52) / 0.48);
-
-                gsap.set(".scene-light-beam", {
-                  scaleX: 0.04 + p * 1.65,
-                  opacity: intensity * 0.85,
-                });
-                gsap.set(".scene-light-halo", {
-                  scale: 0.35 + p * 1.45,
-                  opacity: intensity * 0.9,
-                });
-
-                // Left & right golden rim lines track the exact split edge of each Gunungan half
-                gsap.set(".scene-edge-glow-left", {
-                  xPercent: -115 * p,
-                  rotation: -7 * p,
-                  opacity: intensity,
-                });
-                gsap.set(".scene-edge-glow-right", {
-                  xPercent: 115 * p,
-                  rotation: 7 * p,
-                  opacity: intensity,
-                });
-              },
+              force3D: true,
             },
             0
           )
+          .to(
+            [".scene-curtain-right", ".scene-edge-glow-right"],
+            {
+              xPercent: 112,
+              rotation: 6,
+              duration: 1.55,
+              ease: "power2.inOut",
+              force3D: true,
+            },
+            0
+          )
+          .to(
+            [".scene-curtain-left", ".scene-curtain-right"],
+            { opacity: 0, duration: 0.45, ease: "power1.out" },
+            1.1
+          )
+          // Rim-light lines fade in as curtains crack open, then dissolve cleanly
           .fromTo(
+            [".scene-edge-glow-left", ".scene-edge-glow-right"],
+            { opacity: 0 },
+            { opacity: 0.92, duration: 0.65, ease: "power2.out" },
+            0.05
+          )
+          .to(
+            [".scene-edge-glow-left", ".scene-edge-glow-right"],
+            { opacity: 0, duration: 0.65, ease: "power2.in" },
+            0.85
+          )
+          // Center golden light beam swells with opening width then dissolves
+          .fromTo(
+            ".scene-light-beam",
+            { scaleX: 0.04, opacity: 0.15 },
+            {
+              scaleX: 1.15,
+              opacity: 0.78,
+              duration: 0.85,
+              ease: "power2.out",
+              force3D: true,
+            },
+            0.05
+          )
+          .to(
+            ".scene-light-beam",
+            { scaleX: 1.55, opacity: 0, duration: 0.75, ease: "power2.in", force3D: true },
+            0.9
+          )
+          .fromTo(
+            ".scene-light-halo",
+            { scale: 0.4, opacity: 0.12 },
+            {
+              scale: 1.15,
+              opacity: 0.72,
+              duration: 0.85,
+              ease: "power2.out",
+              force3D: true,
+            },
+            0.05
+          )
+          .to(
+            ".scene-light-halo",
+            { scale: 1.5, opacity: 0, duration: 0.75, ease: "power2.in", force3D: true },
+            0.9
+          )
+          // 2. Smooth 2.5D zoom-out of Mount Merapi scenery & Gebyok Gapura (no bottom edge cut)
+          .to(
             ".scene-bg-scenery",
-            { scale: 1.72, yPercent: 6 },
-            { scale: 1.06, yPercent: -8, duration: 2.3, ease: "power2.out" },
+            { scale: 1.0, duration: 2.0, ease: "power2.out", force3D: true },
+            0.08
+          )
+          .to(
+            ".scene-gapura",
+            { scale: 1.0, opacity: 1, duration: 2.05, ease: "power2.out", force3D: true },
             0.1
           )
-          .fromTo(
-            ".scene-gapura",
-            { scale: 2.05, yPercent: 8, opacity: 0.5 },
-            {
-              scale: 1.02,
-              yPercent: 0,
-              opacity: 1,
-              duration: 2.35,
-              ease: "power2.out",
-            },
-            0.12
+          // 3. Beringin canopy, Wayang & Peacocks glide cleanly into place
+          .to(
+            [".scene-canopy-left", ".scene-canopy-right"],
+            { x: 0, y: 0, opacity: 0.96, duration: 1.1, ease: "power3.out", force3D: true },
+            0.75
           )
-          .fromTo(
-            ".scene-canopy-left",
-            { x: -46, y: -38, opacity: 0 },
-            { x: 0, y: 0, opacity: 0.96, duration: 1.25, ease: "power3.out" },
-            0.85
+          .to(
+            [".scene-wayang-left", ".scene-wayang-right"],
+            { x: 0, y: 0, opacity: 0.95, duration: 0.95, ease: "power3.out", force3D: true },
+            1.15
           )
-          .fromTo(
-            ".scene-canopy-right",
-            { x: 46, y: -38, opacity: 0 },
-            { x: 0, y: 0, opacity: 0.96, duration: 1.25, ease: "power3.out" },
-            0.85
-          )
-          .fromTo(
-            ".scene-wayang-left",
-            { x: -65, y: 40, opacity: 0 },
-            { x: 0, y: 0, opacity: 0.95, duration: 1.0, ease: "power3.out" },
-            1.25
-          )
-          .fromTo(
-            ".scene-wayang-right",
-            { x: 65, y: 40, opacity: 0 },
-            { x: 0, y: 0, opacity: 0.95, duration: 1.0, ease: "power3.out" },
-            1.25
-          )
-          .fromTo(
-            ".scene-peacock-left",
-            { x: -58, y: 78, scale: 0.84, opacity: 0 },
+          .to(
+            [".scene-peacock-left", ".scene-peacock-right"],
             {
               x: 0,
               y: 0,
               scale: 1,
               opacity: 1,
-              duration: 1.15,
+              duration: 1.05,
               ease: "power3.out",
+              force3D: true,
             },
-            1.4
+            1.28
           )
-          .fromTo(
-            ".scene-peacock-right",
-            { x: 58, y: 78, scale: 0.84, opacity: 0 },
-            {
-              x: 0,
-              y: 0,
-              scale: 1,
-              opacity: 1,
-              duration: 1.15,
-              ease: "power3.out",
-            },
-            1.4
-          )
-          .fromTo(
-            ".scene-arch-card",
-            { opacity: 0 },
-            { opacity: 1, duration: 0.15 },
-            2.25
-          )
-          .fromTo(
+          // 4. Stepped Kraton gold arch draws from top to bottom after brief scenic view
+          .to(".scene-arch-card", { opacity: 1, duration: 0.12 }, 2.15)
+          .to(
             ".arch-crest",
-            { scale: 0.35, opacity: 0 },
-            { scale: 1, opacity: 1, duration: 0.45, ease: "back.out(1.6)" },
+            { scale: 1, opacity: 1, duration: 0.42, ease: "back.out(1.6)" },
+            2.18
+          )
+          .to(
+            ".arch-stroke-outer",
+            { strokeDashoffset: 0, duration: 0.9, ease: "power2.inOut" },
             2.28
           )
-          .fromTo(
-            ".arch-stroke-outer",
-            { strokeDashoffset: 1 },
-            { strokeDashoffset: 0, duration: 0.95, ease: "power2.inOut" },
+          .to(
+            ".arch-stroke-inner",
+            { strokeDashoffset: 0, duration: 0.9, ease: "power2.inOut" },
             2.38
           )
-          .fromTo(
-            ".arch-stroke-inner",
-            { strokeDashoffset: 1 },
-            { strokeDashoffset: 0, duration: 0.95, ease: "power2.inOut" },
-            2.48
-          )
-          .fromTo(
+          .to(
             ".arch-fill-clip-rect",
-            { attr: { height: 0 } },
-            { attr: { height: 460 }, duration: 0.85, ease: "power2.out" },
-            2.72
+            { attr: { height: 460 }, duration: 0.8, ease: "power2.out" },
+            2.62
           )
-          .fromTo(
+          .to(
             ".arch-card-fill",
-            { opacity: 0 },
-            { opacity: 1, duration: 0.65, ease: "power1.out" },
-            2.72
+            { opacity: 1, duration: 0.6, ease: "power1.out" },
+            2.62
           )
-          .fromTo(
+          .to(
             ".arch-content-item",
-            { y: 18, opacity: 0 },
             {
               y: 0,
               opacity: 1,
-              duration: 0.65,
-              stagger: 0.11,
+              duration: 0.6,
+              stagger: 0.1,
               ease: "power3.out",
+              force3D: true,
             },
-            3.02
+            2.9
           );
+      }, canvasRef);
 
-        // Replay the 2.5D zoom-out & top-to-bottom gold list draw whenever user scrolls back up to the Hero
-        ScrollTrigger.create({
-          trigger: "#pembuka",
-          start: "top 65%",
-          end: "bottom 20%",
-          onEnterBack: () => {
-            const replayTl = gsap.timeline();
-            replayTl
-              .fromTo(
-                ".scene-bg-scenery",
-                { scale: 1.24, yPercent: -2 },
-                { scale: 1.06, yPercent: -8, duration: 1.0, ease: "power2.out", overwrite: "auto" },
-                0
-              )
-              .fromTo(
-                ".scene-gapura",
-                { scale: 1.3 },
-                { scale: 1.02, duration: 1.05, ease: "power2.out", overwrite: "auto" },
-                0
-              )
-              .fromTo(
-                ".arch-crest",
-                { scale: 0.4, opacity: 0 },
-                { scale: 1, opacity: 1, duration: 0.35, ease: "back.out(1.4)", overwrite: "auto" },
-                0.05
-              )
-              .fromTo(
-                ".arch-stroke-outer",
-                { strokeDashoffset: 1 },
-                { strokeDashoffset: 0, duration: 0.8, ease: "power2.inOut", overwrite: "auto" },
-                0.1
-              )
-              .fromTo(
-                ".arch-stroke-inner",
-                { strokeDashoffset: 1 },
-                { strokeDashoffset: 0, duration: 0.8, ease: "power2.inOut", overwrite: "auto" },
-                0.18
-              )
-              .fromTo(
-                ".arch-fill-clip-rect",
-                { attr: { height: 0 } },
-                { attr: { height: 460 }, duration: 0.7, ease: "power2.out", overwrite: "auto" },
-                0.38
-              )
-              .fromTo(
-                ".arch-content-item",
-                { y: 14, opacity: 0 },
-                { y: 0, opacity: 1, duration: 0.55, stagger: 0.08, ease: "power3.out", overwrite: "auto" },
-                0.55
-              );
-          },
-        });
+      let scrollCtx: gsap.Context | null = null;
+      deferTimer = window.setTimeout(() => {
+        if (!canvasRef.current) return;
+        scrollCtx = gsap.context(() => {
+          // Replay subtle zoom-out & gold list draw when user scrolls back to Hero
+          ScrollTrigger.create({
+            trigger: "#pembuka",
+            start: "top 65%",
+            end: "bottom 20%",
+            onEnterBack: () => {
+              const replayTl = gsap.timeline();
+              replayTl
+                .fromTo(
+                  ".scene-bg-scenery",
+                  { scale: 1.18 },
+                  { scale: 1.0, duration: 0.95, ease: "power2.out", force3D: true, overwrite: "auto" },
+                  0
+                )
+                .fromTo(
+                  ".scene-gapura",
+                  { scale: 1.2 },
+                  { scale: 1.0, duration: 1.0, ease: "power2.out", force3D: true, overwrite: "auto" },
+                  0
+                )
+                .fromTo(
+                  ".arch-crest",
+                  { scale: 0.4, opacity: 0 },
+                  { scale: 1, opacity: 1, duration: 0.35, ease: "back.out(1.4)", overwrite: "auto" },
+                  0.05
+                )
+                .fromTo(
+                  ".arch-stroke-outer",
+                  { strokeDashoffset: 1 },
+                  { strokeDashoffset: 0, duration: 0.8, ease: "power2.inOut", overwrite: "auto" },
+                  0.1
+                )
+                .fromTo(
+                  ".arch-stroke-inner",
+                  { strokeDashoffset: 1 },
+                  { strokeDashoffset: 0, duration: 0.8, ease: "power2.inOut", overwrite: "auto" },
+                  0.18
+                )
+                .fromTo(
+                  ".arch-fill-clip-rect",
+                  { attr: { height: 0 } },
+                  { attr: { height: 460 }, duration: 0.7, ease: "power2.out", overwrite: "auto" },
+                  0.38
+                )
+                .fromTo(
+                  ".arch-content-item",
+                  { y: 14, opacity: 0 },
+                  { y: 0, opacity: 1, duration: 0.55, stagger: 0.08, ease: "power3.out", force3D: true, overwrite: "auto" },
+                  0.55
+                );
+            },
+          });
 
-        // Quote monogram, ayat & source: staggered repeatable reveal on scroll
-        gsap.from(".quote-monogram", {
-          y: 26,
-          scale: 0.86,
-          opacity: 0,
-          duration: 0.75,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: "#doa-pembuka",
-            start: "top 88%",
-            end: "bottom 12%",
-            toggleActions: "play reverse play reverse",
-          },
-        });
+          gsap.from(".quote-monogram", {
+            y: 26,
+            scale: 0.86,
+            opacity: 0,
+            duration: 0.75,
+            ease: "power3.out",
+            force3D: true,
+            scrollTrigger: {
+              trigger: "#doa-pembuka",
+              start: "top 88%",
+              end: "bottom 12%",
+              toggleActions: "play reverse play reverse",
+            },
+          });
 
-        gsap.from(".quote-body", {
-          y: 38,
-          opacity: 0,
-          duration: 0.9,
-          delay: 0.14,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: "#doa-pembuka",
-            start: "top 85%",
-            end: "bottom 12%",
-            toggleActions: "play reverse play reverse",
-          },
-        });
+          gsap.from(".quote-body", {
+            y: 38,
+            opacity: 0,
+            duration: 0.9,
+            delay: 0.14,
+            ease: "power3.out",
+            force3D: true,
+            scrollTrigger: {
+              trigger: "#doa-pembuka",
+              start: "top 85%",
+              end: "bottom 12%",
+              toggleActions: "play reverse play reverse",
+            },
+          });
 
-        gsap.from(".quote-source", {
-          y: 22,
-          opacity: 0,
-          duration: 0.75,
-          delay: 0.28,
-          ease: "power2.out",
-          scrollTrigger: {
-            trigger: "#doa-pembuka",
-            start: "top 85%",
-            end: "bottom 12%",
-            toggleActions: "play reverse play reverse",
-          },
-        });
+          gsap.from(".quote-source", {
+            y: 22,
+            opacity: 0,
+            duration: 0.75,
+            delay: 0.28,
+            ease: "power2.out",
+            force3D: true,
+            scrollTrigger: {
+              trigger: "#doa-pembuka",
+              start: "top 85%",
+              end: "bottom 12%",
+              toggleActions: "play reverse play reverse",
+            },
+          });
 
-        // Salam & intro text in Mempelai section: smooth staggered reveal
-        gsap.from(".salam-reveal", {
-          y: 30,
-          scale: 0.96,
-          opacity: 0,
-          duration: 0.8,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: ".salam-reveal",
-            start: "top 90%",
-            end: "bottom 10%",
-            toggleActions: "play reverse play reverse",
-          },
-        });
-
-        gsap.from(".intro-reveal", {
-          y: 34,
-          opacity: 0,
-          duration: 0.85,
-          delay: 0.14,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: ".intro-reveal",
-            start: "top 90%",
-            end: "bottom 10%",
-            toggleActions: "play reverse play reverse",
-          },
-        });
-
-        // Couple portrait cards: scattered left/right -> centered vertical flow
-        gsap.from(".couple-scatter-first", {
-          x: -44,
-          y: 30,
-          rotation: -3,
-          opacity: 0,
-          duration: 0.85,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: ".couple-scatter-first",
-            start: "top 90%",
-            end: "bottom 10%",
-            toggleActions: "play reverse play reverse",
-          },
-        });
-
-        gsap.from(".couple-scatter-second", {
-          x: 44,
-          y: 30,
-          rotation: 3,
-          opacity: 0,
-          duration: 0.85,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: ".couple-scatter-second",
-            start: "top 90%",
-            end: "bottom 10%",
-            toggleActions: "play reverse play reverse",
-          },
-        });
-
-        // Wayang Kamajaya & Kamaratih uniting from opposite sides at bottom of Couple section
-        gsap.from(".wayang-unite-left", {
-          x: -70,
-          rotation: -6,
-          opacity: 0,
-          duration: 0.9,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: ".wayang-stage",
-            start: "top 92%",
-            end: "bottom 8%",
-            toggleActions: "play reverse play reverse",
-          },
-        });
-
-        gsap.from(".wayang-unite-right", {
-          x: 70,
-          rotation: 6,
-          opacity: 0,
-          duration: 0.9,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: ".wayang-stage",
-            start: "top 92%",
-            end: "bottom 8%",
-            toggleActions: "play reverse play reverse",
-          },
-        });
-
-        // Event cards: scattered offset & subtle tilt -> crisp upright lock
-        gsap.utils.toArray<HTMLElement>(".event-scatter-card").forEach((card, i) => {
-          gsap.from(card, {
-            x: i % 2 === 0 ? -36 : 36,
-            y: 42,
-            rotation: i % 2 === 0 ? -2.5 : 2.5,
+          gsap.from(".salam-reveal", {
+            y: 30,
+            scale: 0.96,
             opacity: 0,
             duration: 0.8,
             ease: "power3.out",
+            force3D: true,
             scrollTrigger: {
-              trigger: card,
-              start: "top 92%",
-              end: "bottom 8%",
+              trigger: ".salam-reveal",
+              start: "top 90%",
+              end: "bottom 10%",
               toggleActions: "play reverse play reverse",
             },
           });
-        });
 
-        // Love story chapters: clean editorial glide
-        gsap.utils.toArray<HTMLElement>(".story-chapter").forEach((item, i) => {
-          gsap.from(item, {
-            y: 32,
-            x: i % 2 === 0 ? -22 : 22,
+          gsap.from(".intro-reveal", {
+            y: 34,
             opacity: 0,
-            duration: 0.75,
-            ease: "power2.out",
+            duration: 0.85,
+            delay: 0.14,
+            ease: "power3.out",
+            force3D: true,
             scrollTrigger: {
-              trigger: item,
-              start: "top 92%",
-              end: "bottom 8%",
+              trigger: ".intro-reveal",
+              start: "top 90%",
+              end: "bottom 10%",
               toggleActions: "play reverse play reverse",
             },
           });
-        });
 
-        // Gallery items: scattered photo prints locking into 2-col + featured grid
-        const collageOffsets = [
-          { x: -34, y: 28, rotation: -4 },
-          { x: 34, y: 24, rotation: 4 },
-          { x: -28, y: 34, rotation: 3 },
-          { x: 28, y: 34, rotation: -3 },
-          { x: 0, y: 38, rotation: 0 },
-        ];
-        gsap.utils.toArray<HTMLElement>(".gallery-scatter-item").forEach((el, i) => {
-          const preset = collageOffsets[i % collageOffsets.length];
-          gsap.from(el, {
-            x: preset.x,
-            y: preset.y,
-            rotation: preset.rotation,
-            scale: 0.92,
+          gsap.from(".couple-scatter-first", {
+            x: -44,
+            y: 30,
+            rotation: -3,
             opacity: 0,
             duration: 0.85,
             ease: "power3.out",
+            force3D: true,
             scrollTrigger: {
-              trigger: el,
-              start: "top 92%",
-              end: "bottom 8%",
+              trigger: ".couple-scatter-first",
+              start: "top 90%",
+              end: "bottom 10%",
               toggleActions: "play reverse play reverse",
             },
           });
-        });
 
-        // Tancep Kayon closing Gunungan planting firmly
-        gsap.from(".tancep-kayon-gunungan", {
-          y: 72,
-          scale: 0.88,
-          opacity: 0,
-          duration: 1.0,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: "#penutup",
-            start: "top 90%",
-            toggleActions: "play none none reverse",
-          },
-        });
-
-        // Unified repeatable scroll animations for headings, paragraphs, buttons, and groups
-        gsap.utils.toArray<HTMLElement>("[data-anim='fade-up']").forEach((el) => {
-          gsap.from(el, {
+          gsap.from(".couple-scatter-second", {
+            x: 44,
             y: 30,
+            rotation: 3,
             opacity: 0,
-            duration: 0.78,
+            duration: 0.85,
             ease: "power3.out",
+            force3D: true,
             scrollTrigger: {
-              trigger: el,
+              trigger: ".couple-scatter-second",
+              start: "top 90%",
+              end: "bottom 10%",
+              toggleActions: "play reverse play reverse",
+            },
+          });
+
+          gsap.from(".wayang-unite-left", {
+            x: -70,
+            rotation: -6,
+            opacity: 0,
+            duration: 0.9,
+            ease: "power3.out",
+            force3D: true,
+            scrollTrigger: {
+              trigger: ".wayang-stage",
               start: "top 92%",
               end: "bottom 8%",
               toggleActions: "play reverse play reverse",
             },
           });
-        });
 
-        gsap.utils.toArray<HTMLElement>("[data-anim='scale-in']").forEach((el) => {
-          gsap.from(el, {
-            scale: 0.86,
-            y: 20,
+          gsap.from(".wayang-unite-right", {
+            x: 70,
+            rotation: 6,
             opacity: 0,
-            duration: 0.75,
+            duration: 0.9,
             ease: "power3.out",
+            force3D: true,
             scrollTrigger: {
-              trigger: el,
+              trigger: ".wayang-stage",
               start: "top 92%",
               end: "bottom 8%",
               toggleActions: "play reverse play reverse",
             },
           });
-        });
 
-        gsap.utils.toArray<HTMLElement>("[data-anim='stagger-group']").forEach((group) => {
-          const items = group.querySelectorAll<HTMLElement>("[data-anim-item]");
-          if (items.length === 0) return;
-          gsap.from(items, {
-            y: 26,
-            scale: 0.92,
+          gsap.utils.toArray<HTMLElement>(".event-scatter-card").forEach((card, i) => {
+            gsap.from(card, {
+              x: i % 2 === 0 ? -36 : 36,
+              y: 42,
+              rotation: i % 2 === 0 ? -2.5 : 2.5,
+              opacity: 0,
+              duration: 0.8,
+              ease: "power3.out",
+              force3D: true,
+              scrollTrigger: {
+                trigger: card,
+                start: "top 92%",
+                end: "bottom 8%",
+                toggleActions: "play reverse play reverse",
+              },
+            });
+          });
+
+          gsap.utils.toArray<HTMLElement>(".story-chapter").forEach((item, i) => {
+            gsap.from(item, {
+              y: 32,
+              x: i % 2 === 0 ? -22 : 22,
+              opacity: 0,
+              duration: 0.75,
+              ease: "power2.out",
+              force3D: true,
+              scrollTrigger: {
+                trigger: item,
+                start: "top 92%",
+                end: "bottom 8%",
+                toggleActions: "play reverse play reverse",
+              },
+            });
+          });
+
+          const collageOffsets = [
+            { x: -34, y: 28, rotation: -4 },
+            { x: 34, y: 24, rotation: 4 },
+            { x: -28, y: 34, rotation: 3 },
+            { x: 28, y: 34, rotation: -3 },
+            { x: 0, y: 38, rotation: 0 },
+          ];
+          gsap.utils.toArray<HTMLElement>(".gallery-scatter-item").forEach((el, i) => {
+            const preset = collageOffsets[i % collageOffsets.length];
+            gsap.from(el, {
+              x: preset.x,
+              y: preset.y,
+              rotation: preset.rotation,
+              scale: 0.92,
+              opacity: 0,
+              duration: 0.85,
+              ease: "power3.out",
+              force3D: true,
+              scrollTrigger: {
+                trigger: el,
+                start: "top 92%",
+                end: "bottom 8%",
+                toggleActions: "play reverse play reverse",
+              },
+            });
+          });
+
+          gsap.from(".tancep-kayon-gunungan", {
+            y: 72,
+            scale: 0.88,
             opacity: 0,
-            duration: 0.7,
-            stagger: 0.09,
+            duration: 1.0,
             ease: "power3.out",
+            force3D: true,
             scrollTrigger: {
-              trigger: group,
-              start: "top 92%",
-              end: "bottom 8%",
-              toggleActions: "play reverse play reverse",
+              trigger: "#penutup",
+              start: "top 90%",
+              toggleActions: "play none none reverse",
             },
           });
-        });
-      }, canvasRef);
 
-      return () => ctx.revert();
+          gsap.utils.toArray<HTMLElement>("[data-anim='fade-up']").forEach((el) => {
+            gsap.from(el, {
+              y: 30,
+              opacity: 0,
+              duration: 0.78,
+              ease: "power3.out",
+              force3D: true,
+              scrollTrigger: {
+                trigger: el,
+                start: "top 92%",
+                end: "bottom 8%",
+                toggleActions: "play reverse play reverse",
+              },
+            });
+          });
+
+          gsap.utils.toArray<HTMLElement>("[data-anim='scale-in']").forEach((el) => {
+            gsap.from(el, {
+              scale: 0.86,
+              y: 20,
+              opacity: 0,
+              duration: 0.75,
+              ease: "power3.out",
+              force3D: true,
+              scrollTrigger: {
+                trigger: el,
+                start: "top 92%",
+                end: "bottom 8%",
+                toggleActions: "play reverse play reverse",
+              },
+            });
+          });
+
+          gsap.utils.toArray<HTMLElement>("[data-anim='stagger-group']").forEach((group) => {
+            const items = group.querySelectorAll<HTMLElement>("[data-anim-item]");
+            if (items.length === 0) return;
+            gsap.from(items, {
+              y: 26,
+              scale: 0.92,
+              opacity: 0,
+              duration: 0.7,
+              stagger: 0.09,
+              ease: "power3.out",
+              force3D: true,
+              scrollTrigger: {
+                trigger: group,
+                start: "top 92%",
+                end: "bottom 8%",
+                toggleActions: "play reverse play reverse",
+              },
+            });
+          });
+
+          ScrollTrigger.refresh();
+        }, canvasRef);
+      }, 1350);
+
+      return () => {
+        if (deferTimer !== null) window.clearTimeout(deferTimer);
+        openCtx.revert();
+        scrollCtx?.revert();
+      };
     });
 
-    ScrollTrigger.refresh();
     return () => mm.revert();
   }, [isOpened]);
 
@@ -730,23 +749,23 @@ export function InvitationExperience({
                 id="pembuka"
                 className="relative flex min-h-[100dvh] flex-col items-center justify-center overflow-hidden bg-[#F6EFE2] px-5 pt-10 pb-20 text-center"
               >
-                {/* Layer 1 (z-0): Misty Kraton & Mount Merapi Watercolor Backdrop (zoom-out) */}
+                {/* Layer 1 (z-0): Oversized Misty Kraton & Mount Merapi Backdrop (prevents bottom cut-off) */}
                 <img
                   src="/images/kraton-scenery.webp"
                   alt="Pemandangan cat air Gunung Merapi dan Pendopo Kraton Jawa"
-                  width={756}
-                  height={1344}
-                  className="scene-bg-scenery pointer-events-none absolute inset-0 z-0 h-full w-full object-cover select-none"
+                  width={640}
+                  height={1138}
+                  className="scene-bg-scenery pointer-events-none absolute -top-[6%] left-0 z-0 h-[118%] w-full object-cover object-bottom will-change-transform select-none"
                 />
 
-                {/* Layer 2 (z-10): Transparent Carved Gebyok Archway (faster 2.5D zoom-out) */}
+                {/* Layer 2 (z-10): Transparent Carved Gebyok Archway */}
                 <img
                   src="/images/gapura-gebyok.webp"
                   alt=""
                   aria-hidden="true"
-                  width={756}
-                  height={1344}
-                  className="scene-gapura pointer-events-none absolute inset-0 z-10 h-full w-full object-cover object-top select-none"
+                  width={640}
+                  height={1138}
+                  className="scene-gapura pointer-events-none absolute -top-[2%] left-0 z-10 h-[104%] w-full object-cover object-top will-change-transform select-none"
                 />
 
                 {/* Top Canopy (z-15): Overhanging Beringin & Hanging Ronce Melati swaying softly */}
@@ -861,72 +880,72 @@ export function InvitationExperience({
                   </div>
                 </div>
 
-                {/* Dynamic Golden Light emerging from behind the splitting Gunungan (z-32) */}
+                {/* Dynamic Golden Light emerging from behind the splitting Gunungan (GPU-safe, no blend/blur lag) */}
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-0 z-[32] flex items-center justify-center overflow-hidden"
                 >
                   <div
-                    className="scene-light-halo absolute h-[88dvh] w-[420px] rounded-full opacity-0 mix-blend-screen"
+                    className="scene-light-halo absolute h-[88dvh] w-[420px] rounded-full opacity-0 will-change-transform"
                     style={{
                       background:
-                        "radial-gradient(ellipse at 50% 50%, rgba(255, 250, 228, 0.92) 0%, rgba(235, 196, 108, 0.55) 36%, rgba(214, 176, 92, 0.14) 62%, rgba(214, 176, 92, 0) 78%)",
+                        "radial-gradient(ellipse at 50% 50%, rgba(255, 250, 228, 0.88) 0%, rgba(235, 196, 108, 0.45) 38%, rgba(214, 176, 92, 0.1) 64%, rgba(214, 176, 92, 0) 78%)",
                     }}
                   />
                   <div
-                    className="scene-light-beam absolute h-full w-[72%] opacity-0 mix-blend-screen"
+                    className="scene-light-beam absolute h-full w-[72%] opacity-0 will-change-transform"
                     style={{
                       background:
-                        "linear-gradient(90deg, rgba(255,244,210,0) 0%, rgba(255,248,224,0.72) 50%, rgba(255,244,210,0) 100%)",
+                        "linear-gradient(90deg, rgba(255,244,210,0) 0%, rgba(255,248,224,0.75) 50%, rgba(255,244,210,0) 100%)",
                     }}
                   />
 
                   {/* Two golden rim-light lines locked to the left & right Gunungan cut edges */}
-                  <div className="scene-edge-glow-left absolute inset-0 flex items-center justify-center opacity-0">
+                  <div className="scene-edge-glow-left absolute inset-0 flex items-center justify-center opacity-0 will-change-transform">
                     <div
-                      className="h-[92dvh] w-7 -translate-x-1 mix-blend-screen"
+                      className="h-[92dvh] w-7 -translate-x-1"
                       style={{
                         background:
-                          "linear-gradient(90deg, rgba(235,196,108,0) 0%, rgba(235,196,108,0.85) 55%, rgba(255,252,238,1) 80%, rgba(255,252,238,0) 100%)",
+                          "linear-gradient(90deg, rgba(235,196,108,0) 0%, rgba(235,196,108,0.8) 55%, rgba(255,252,238,0.95) 80%, rgba(255,252,238,0) 100%)",
                       }}
                     />
                   </div>
-                  <div className="scene-edge-glow-right absolute inset-0 flex items-center justify-center opacity-0">
+                  <div className="scene-edge-glow-right absolute inset-0 flex items-center justify-center opacity-0 will-change-transform">
                     <div
-                      className="h-[92dvh] w-7 translate-x-1 mix-blend-screen"
+                      className="h-[92dvh] w-7 translate-x-1"
                       style={{
                         background:
-                          "linear-gradient(90deg, rgba(255,252,238,0) 0%, rgba(255,252,238,1) 20%, rgba(235,196,108,0.85) 45%, rgba(235,196,108,0) 100%)",
+                          "linear-gradient(90deg, rgba(255,252,238,0) 0%, rgba(255,252,238,0.95) 20%, rgba(235,196,108,0.8) 45%, rgba(235,196,108,0) 100%)",
                       }}
                     />
                   </div>
                 </div>
 
-                {/* Layer 3 (z-35): Two Transparent Gunungan Curtains sweeping open left & right */}
+                {/* Layer 3 (z-35): Two Transparent Gunungan Curtains (GPU-composited, no drop-shadow lag) */}
                 <div
                   aria-hidden="true"
-                  className="scene-curtain-left pointer-events-none absolute inset-0 z-[35] flex items-center justify-center"
+                  className="scene-curtain-left pointer-events-none absolute inset-0 z-[35] flex items-center justify-center will-change-transform"
                   style={{ clipPath: "inset(0 50% 0 0)" }}
                 >
                   <img
                     src="/images/gunungan-cutout.webp"
                     alt=""
-                    width={900}
-                    height={1200}
-                    className="h-[92dvh] w-auto max-w-none object-contain drop-shadow-[0_18px_28px_rgba(36,22,14,0.45)] select-none"
+                    width={680}
+                    height={907}
+                    className="h-[92dvh] w-auto max-w-none object-contain select-none"
                   />
                 </div>
                 <div
                   aria-hidden="true"
-                  className="scene-curtain-right pointer-events-none absolute inset-0 z-[35] flex items-center justify-center"
+                  className="scene-curtain-right pointer-events-none absolute inset-0 z-[35] flex items-center justify-center will-change-transform"
                   style={{ clipPath: "inset(0 0 0 50%)" }}
                 >
                   <img
                     src="/images/gunungan-cutout.webp"
                     alt=""
-                    width={900}
-                    height={1200}
-                    className="h-[92dvh] w-auto max-w-none object-contain drop-shadow-[0_18px_28px_rgba(36,22,14,0.45)] select-none"
+                    width={680}
+                    height={907}
+                    className="h-[92dvh] w-auto max-w-none object-contain select-none"
                   />
                 </div>
               </header>

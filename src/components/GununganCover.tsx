@@ -109,12 +109,13 @@ export function GununganCover({
       return;
     }
 
-    // Smooth upward glide + gradual fade so the 2.5D stage behind opens seamlessly
+    // Smooth upward glide + gradual fade on GPU compositor
     gsap.to(rootRef.current, {
       yPercent: -100,
       opacity: 0,
-      duration: 1.05,
+      duration: 0.95,
       ease: "power2.inOut",
+      force3D: true,
       onComplete: () => setDismissed(true),
     });
   }

@@ -205,7 +205,8 @@
 }
 
 .motion-paused,
-.cover-exiting * {
+.cover-exiting *,
+.hero-offscreen * {
   animation-play-state: paused !important;
 }
 

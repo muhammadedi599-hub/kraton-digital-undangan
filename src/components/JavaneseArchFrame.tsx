@@ -20,7 +20,7 @@ export function JavaneseArchFrame({
         viewBox="0 0 340 460"
         fill="none"
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 h-full w-full drop-shadow-[0_12px_24px_rgba(36,22,14,0.14)]"
+        className="pointer-events-none absolute inset-0 h-full w-full"
         preserveAspectRatio="none"
       >
         <defs>

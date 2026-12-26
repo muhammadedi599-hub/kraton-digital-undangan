@@ -41,7 +41,24 @@ export function InvitationExperience({
   const [ambientPaused, setAmbientPaused] = useState(false);
 
   const canvasRef = useRef<HTMLDivElement>(null);
+  const heroRef = useRef<HTMLElement>(null);
   const audioRef = useRef<GamelanAudioController | null>(null);
+
+  // Pause Hero ambient animations while scrolled off-screen to save mobile GPU/battery
+  useEffect(() => {
+    const heroEl = heroRef.current;
+    if (!heroEl || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        heroEl.classList.toggle("hero-offscreen", !entry.isIntersecting);
+      },
+      { threshold: 0.01 }
+    );
+    observer.observe(heroEl);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     audioRef.current = new GamelanAudioController(config.audio.src);
@@ -165,6 +182,19 @@ export function InvitationExperience({
             ".scene-light-halo",
             { scale: 1.5, opacity: 0, duration: 0.75, ease: "power2.in", force3D: true },
             0.9
+          )
+          // Release 6 full-screen opening overlay GPU textures once curtains and light dissolve
+          .set(
+            [
+              ".scene-curtain-left",
+              ".scene-curtain-right",
+              ".scene-light-halo",
+              ".scene-light-beam",
+              ".scene-edge-glow-left",
+              ".scene-edge-glow-right",
+            ],
+            { display: "none" },
+            1.7
           )
           // 2. Smooth 2.5D zoom-out of Mount Merapi scenery & Gebyok Gapura (no bottom edge cut)
           .to(
@@ -753,6 +783,7 @@ export function InvitationExperience({
             {config.sections.hero && (
               <header
                 id="pembuka"
+                ref={heroRef}
                 className="relative flex h-[100svh] min-h-[640px] max-h-[860px] flex-col items-center justify-center overflow-hidden bg-[#F6EFE2] px-5 pt-10 pb-20 text-center"
               >
                 {/* Layer 1 (z-0): Oversized Misty Kraton & Mount Merapi Backdrop (prevents bottom cut-off) */}
@@ -1020,6 +1051,7 @@ export function InvitationExperience({
                             width={372}
                             height={460}
                             loading="lazy"
+                            decoding="async"
                             className="h-full w-full object-cover"
                           />
                         ) : (
@@ -1073,6 +1105,7 @@ export function InvitationExperience({
                             width={372}
                             height={460}
                             loading="lazy"
+                            decoding="async"
                             className="h-full w-full object-cover"
                           />
                         ) : (
@@ -1115,6 +1148,7 @@ export function InvitationExperience({
                       width={1280}
                       height={720}
                       loading="lazy"
+                      decoding="async"
                       className="wayang-unite-left absolute inset-0 h-full w-full object-contain"
                       style={{ clipPath: "inset(0 50% 0 0)" }}
                     />
@@ -1125,6 +1159,7 @@ export function InvitationExperience({
                       width={1280}
                       height={720}
                       loading="lazy"
+                      decoding="async"
                       className="wayang-unite-right absolute inset-0 h-full w-full object-contain"
                       style={{ clipPath: "inset(0 0 0 50%)" }}
                     />
@@ -1193,6 +1228,7 @@ export function InvitationExperience({
                               width={1200}
                               height={220}
                               loading="lazy"
+                              decoding="async"
                               className="mx-auto my-3 h-auto w-[210px] max-w-[80%] object-contain"
                             />
 
@@ -1360,6 +1396,7 @@ export function InvitationExperience({
                   width={756}
                   height={1344}
                   loading="lazy"
+                  decoding="async"
                   className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-30 select-none"
                 />
 
@@ -1371,6 +1408,7 @@ export function InvitationExperience({
                   width={1024}
                   height={1024}
                   loading="lazy"
+                  decoding="async"
                   className="pointer-events-none absolute -bottom-5 -left-6 z-10 w-[195px] object-contain select-none"
                 />
                 <img
@@ -1380,6 +1418,7 @@ export function InvitationExperience({
                   width={1024}
                   height={1024}
                   loading="lazy"
+                  decoding="async"
                   className="pointer-events-none absolute -right-6 -bottom-5 z-10 w-[195px] -scale-x-100 object-contain select-none"
                 />
 
@@ -1391,7 +1430,8 @@ export function InvitationExperience({
                       width={900}
                       height={1200}
                       loading="lazy"
-                      className="h-44 w-auto object-contain drop-shadow-[0_12px_20px_rgba(36,22,14,0.28)]"
+                      decoding="async"
+                      className="h-44 w-auto object-contain"
                     />
                   </div>
 

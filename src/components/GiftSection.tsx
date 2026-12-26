@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type { InvitationConfig } from "@/types/invitation";
 
 interface GiftSectionProps {
@@ -11,6 +12,19 @@ export function GiftSection({ gifts }: GiftSectionProps) {
   const [expanded, setExpanded] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [copyError, setCopyError] = useState<string | null>(null);
+  const hasMountedRef = useRef(false);
+
+  // Recalculate downstream ScrollTrigger positions when the gift panel expands or collapses
+  useEffect(() => {
+    if (!hasMountedRef.current) {
+      hasMountedRef.current = true;
+      return;
+    }
+    const rafId = window.requestAnimationFrame(() => {
+      ScrollTrigger.refresh();
+    });
+    return () => window.cancelAnimationFrame(rafId);
+  }, [expanded]);
 
   async function handleCopy(id: string, value: string) {
     setCopyError(null);

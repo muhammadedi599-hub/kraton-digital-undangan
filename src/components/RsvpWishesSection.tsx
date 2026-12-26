@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type {
   AttendanceStatus,
   GuestWish,
@@ -37,13 +37,37 @@ export function RsvpWishesSection({
   const [message, setMessage] = useState("");
 
   const [wishes, setWishes] = useState<GuestWish[]>([]);
+  const [shouldLoad, setShouldLoad] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [submitSuccess, setSubmitSuccess] = useState<string | null>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+
+  // Defer RSVP fetch until the guest scrolls near this section so Cover & Hero load uninterrupted
+  useEffect(() => {
+    if (shouldLoad) return;
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setShouldLoad(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setShouldLoad(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "400px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [shouldLoad]);
 
   useEffect(() => {
+    if (!shouldLoad) return;
     let cancelled = false;
     async function loadWishes() {
       setIsLoading(true);
@@ -72,7 +96,7 @@ export function RsvpWishesSection({
     return () => {
       cancelled = true;
     };
-  }, [slug]);
+  }, [slug, shouldLoad]);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -131,6 +155,7 @@ export function RsvpWishesSection({
   return (
     <section
       id="rsvp"
+      ref={sectionRef}
       aria-labelledby="heading-rsvp"
       className="sogan-dark relative overflow-hidden bg-[#24160E] px-6 pt-8 pb-16 text-[#FAF4E8]"
     >

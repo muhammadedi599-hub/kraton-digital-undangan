@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { WeddingEvent } from "@/types/invitation";
 import { buildGoogleCalendarUrl, downloadIcsFile } from "@/lib/calendar";
 
@@ -32,13 +32,49 @@ function computeRemaining(targetIso: string): TimeRemaining {
 export function CountdownTimer({ event, coupleTitle }: CountdownTimerProps) {
   const [remaining, setRemaining] = useState<TimeRemaining | null>(null);
   const [icsDownloaded, setIcsDownloaded] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
 
+  // Only tick every second while the countdown is visible on screen
   useEffect(() => {
-    setRemaining(computeRemaining(event.dateIso));
-    const timer = window.setInterval(() => {
+    const el = containerRef.current;
+    let timer: number | null = null;
+
+    const startTicking = () => {
       setRemaining(computeRemaining(event.dateIso));
-    }, 1000);
-    return () => window.clearInterval(timer);
+      if (timer !== null) return;
+      timer = window.setInterval(() => {
+        setRemaining(computeRemaining(event.dateIso));
+      }, 1000);
+    };
+
+    const stopTicking = () => {
+      if (timer !== null) {
+        window.clearInterval(timer);
+        timer = null;
+      }
+    };
+
+    if (!el || typeof IntersectionObserver === "undefined") {
+      startTicking();
+      return stopTicking;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          startTicking();
+        } else {
+          stopTicking();
+        }
+      },
+      { rootMargin: "120px" }
+    );
+    observer.observe(el);
+
+    return () => {
+      observer.disconnect();
+      stopTicking();
+    };
   }, [event.dateIso]);
 
   const googleUrl = buildGoogleCalendarUrl(event, coupleTitle);
@@ -57,7 +93,7 @@ export function CountdownTimer({ event, coupleTitle }: CountdownTimerProps) {
   }
 
   return (
-    <div className="text-center">
+    <div ref={containerRef} className="text-center">
       <h2
         data-anim="fade-up"
         className="font-display text-3xl font-semibold text-[#FAF4E8]"

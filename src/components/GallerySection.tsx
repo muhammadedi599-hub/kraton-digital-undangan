@@ -77,6 +77,7 @@ export function GallerySection({ items }: GallerySectionProps) {
                   width={600}
                   height={800}
                   loading="lazy"
+                  decoding="async"
                   className="h-full w-full object-cover"
                 />
               ) : (
@@ -127,6 +128,7 @@ export function GallerySection({ items }: GallerySectionProps) {
                   alt={activeItem.caption}
                   width={900}
                   height={1200}
+                  decoding="async"
                   className="h-full w-full object-contain"
                 />
               ) : (
